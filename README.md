@@ -11,7 +11,7 @@ This project supports user authentication, product & inventory management, order
 - User registration, login, logout  
 - JWT/Token-based authentication  
 - User profile CRUD  
-- User types: **customer**, **admin**  
+- User types: `customer`, `admin`  
 - Permissions: `IsAuthenticated`, `IsAdminUser`  
 
 ### 2. Product & Inventory Management
@@ -40,7 +40,6 @@ This project supports user authentication, product & inventory management, order
 - User-specific activity history  
 
 ### 5. Analytics Dashboard
-Provides admin insights:
 - Total orders, revenue  
 - Today’s revenue & orders  
 - Low-stock product count  
@@ -50,14 +49,13 @@ Provides admin insights:
 - Daily Sales aggregation model  
 
 ### 6. Cron Jobs
-Using **Celery Beat / django-crontab / APScheduler**:
 - Daily Sales Aggregation  
 - Low Stock Alerts  
 - Pending Order Reminder  
+- Implemented via Celery Beat / django-crontab / APScheduler  
 
 ### 7. Advanced Feature Implemented
-- CSV Order Export 
-
+- CSV Order Export  
 
 ---
 
@@ -65,11 +63,11 @@ Using **Celery Beat / django-crontab / APScheduler**:
 
 django-assessment/
 ├── config/
-|
-│── accounts/
-│── products/
-|── analytics/
-|── activity_logs/
+|── authentication/
+|── products/
+|── orders/
+│── analytics/
+│── activity_logs/
 ├── cron/
 ├── utils/
 ├── tests/
@@ -80,23 +78,70 @@ django-assessment/
 
 
 
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1️⃣ Create Virtual Environment
+```bash
 python -m venv venv
 source venv/bin/activate
-3️⃣ Install Requirements
+2️⃣ Install Requirements
 bash
 Copy code
 pip install -r requirements.txt
-4️⃣ Configure Environment File
-Create .env based on .env.example:
+3️⃣ Configure Environment File
+Create a .env file based on .env.example:
 
 ini
 Copy code
+# Django Settings
 SECRET_KEY=your-secret-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+# PostgreSQL Database
 DATABASE_NAME=ecom_db
 DATABASE_USER=postgres
 DATABASE_PASSWORD=yourpassword
 DATABASE_HOST=localhost
 DATABASE_PORT=5432
+
+# JWT / Authentication
+JWT_SECRET_KEY=your-jwt-secret
+JWT_ALGORITHM=HS256
+
+# Email (Console backend for testing)
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+4️⃣ Update settings.py for PostgreSQL & .env
+python
+Copy code
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+DEBUG = os.getenv("DEBUG", "True") == "True"
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1").split(",")
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DATABASE_NAME'),
+        'USER': os.getenv('DATABASE_USER'),
+        'PASSWORD': os.getenv('DATABASE_PASSWORD'),
+        'HOST': os.getenv('DATABASE_HOST', 'localhost'),
+        'PORT': os.getenv('DATABASE_PORT', '5432'),
+    }
+}
+
+# Email backend
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND")
 5️⃣ Apply Migrations
 bash
 Copy code
